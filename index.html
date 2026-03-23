@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini Strategy Language Compiler</title>
+
+<style>
+body {
+    background: #0f172a;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+
+.container {
+    margin-top: 40px;
+}
+
+h3 {
+    color: #38bdf8;
+    text-shadow: 0 0 10px #38bdf8;
+    margin-top: -10px;
+}
+
+input {
+    width: 350px;
+    padding: 10px;
+    font-size: 16px;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.valid { color: #4ade80; }
+.invalid { color: #f87171; }
+
+.box {
+    background: #1e293b;
+    padding: 15px;
+    margin-top: 20px;
+    display: inline-block;
+    text-align: left;
+    border-radius: 10px;
+    width: 400px;
+}
+
+pre {
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎮 Mini Strategy Language Compiler</h1>
+<h3>Tugas Automata by Salem, Jovitly</h3>
+
+<p>Contoh: gather(10)+build(5)+attack(3)</p>
+
+<input id="input" placeholder="Masukkan command...">
+
+<br>
+
+<button onclick="run()">CHECK</button>
+<button onclick="validExample()">Contoh VALID</button>
+<button onclick="invalidExample()">Contoh INVALID</button>
+
+<h2 id="status"></h2>
+
+<div class="box">
+<h3>🌳 Parse Tree</h3>
+<pre id="tree"></pre>
+</div>
+
+<div class="box">
+<h3>📌 Contoh Valid</h3>
+<pre>
+gather(10)
+build(5)
+attack(3)
+gather(10)+build(5)
+gather(5)+attack(2)+build(1)
+</pre>
+</div>
+
+<div class="box">
+<h3>❌ Contoh Invalid</h3>
+<pre>
+gather10
+build()
+attack(+5)
++gather(3)
+gather(3)+
+build(abc)
+</pre>
+</div>
+
+</div>
+
+<script>
+
+function run() {
+    let input = document.getElementById("input").value.trim();
+    let status = document.getElementById("status");
+    let tree = document.getElementById("tree");
+
+    tree.innerText = "";
+
+    let regex = /^(gather\(\d+\)|build\(\d+\)|attack\(\d+\))(\+(gather\(\d+\)|build\(\d+\)|attack\(\d+\)))*$/;
+
+    if (regex.test(input)) {
+        status.innerText = "✅ VALID INPUT";
+        status.className = "valid";
+        generateTree(input);
+    } else {
+        status.innerText = "❌ INVALID INPUT";
+        status.className = "invalid";
+    }
+}
+
+function generateTree(input) {
+    let tree = document.getElementById("tree");
+
+    let parts = input.split("+");
+
+    let output = "S\n";
+    output += "└── CMD\n";
+
+    parts.forEach((p, i) => {
+        output += "    ├── ACTION\n";
+
+        let value = p.match(/\d+/)[0];
+
+        if (p.startsWith("gather")) {
+            output += "    │   ├── gather\n";
+        }
+        else if (p.startsWith("build")) {
+            output += "    │   ├── build\n";
+        }
+        else if (p.startsWith("attack")) {
+            output += "    │   ├── attack\n";
+        }
+
+        output += "    │   └── VALUE (" + value + ")\n";
+    });
+
+    tree.innerText = output;
+}
+
+function validExample() {
+    let examples = [
+        "gather(10)",
+        "build(5)",
+        "attack(3)",
+        "gather(10)+build(5)",
+        "gather(5)+attack(2)+build(1)"
+    ];
+
+    document.getElementById("input").value =
+        examples[Math.floor(Math.random()*examples.length)];
+}
+
+function invalidExample() {
+    let examples = [
+        "gather10",
+        "build()",
+        "attack(+5)",
+        "+gather(3)",
+        "gather(3)+",
+        "build(abc)"
+    ];
+
+    document.getElementById("input").value =
+        examples[Math.floor(Math.random()*examples.length)];
+}
+
+</script>
+
+</body>
+</html>
